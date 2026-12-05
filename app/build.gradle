@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Número da versão = número da execução no GitHub Actions (sobe sozinho a cada atualização).
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+def signingPassword = System.getenv('SIGNING_PASSWORD')
+
+android {
+    namespace 'com.synapse.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.synapse.app'
+        minSdk 26
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.${runNumber}"
+    }
+
+    signingConfigs {
+        // Chave fixa: toda versão nova precisa ter a mesma assinatura, senão o Android recusa a atualização.
+        // O arquivo é protegido por senha forte, guardada só no segredo SIGNING_PASSWORD do GitHub.
+        release {
+            storeFile file('release.p12')
+            storeType 'pkcs12'
+            storePassword signingPassword ?: ''
+            keyAlias 'synapse'
+            keyPassword signingPassword ?: ''
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingPassword ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        encoding 'UTF-8'
+    }
+}

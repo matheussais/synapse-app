@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neurônio estilizado (sinapse): nós ligados + linha de gráfico subindo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#7C5CFF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M36,66 L48,52 L60,58 L72,40 M48,52 L44,38 M60,58 L66,70" />
+    <path android:fillColor="#22C55E" android:pathData="M72,40 m-5,0 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0" />
+    <path android:fillColor="#E6E9EF" android:pathData="M36,66 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0" />
+    <path android:fillColor="#E6E9EF" android:pathData="M48,52 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0" />
+    <path android:fillColor="#E6E9EF" android:pathData="M60,58 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0" />
+    <path android:fillColor="#7C5CFF" android:pathData="M44,38 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0" />
+    <path android:fillColor="#7C5CFF" android:pathData="M66,70 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0" />
+</vector>
