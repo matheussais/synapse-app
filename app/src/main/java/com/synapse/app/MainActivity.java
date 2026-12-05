@@ -254,7 +254,7 @@ public class MainActivity extends Activity {
             LinearLayout c = card();
             if (semDados) {
                 c.addView(text("O robô ainda não enviou nada para esta conta", 16, TEXT, true));
-                TextView t = text("No painel do robô no PC, abra \"📱 Celular\" na barra lateral e entre com este mesmo e-mail ("
+                TextView t = text("No painel do robô no PC, abra a aba Conta → \"📱 Celular — app Synapse\" e entre com este mesmo e-mail ("
                         + Api.email(this) + "). Os dados aparecem aqui em poucos segundos.", 14, MUTED, false);
                 t.setPadding(0, dp(6), 0, 0);
                 c.addView(t);

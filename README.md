@@ -11,7 +11,7 @@ para a internet: ele só envia.
 ## Instalar (só na primeira vez)
 1. Em **Releases** (lado direito desta página), baixe o **Synapse.apk** da versão mais nova.
 2. Abra o arquivo no celular e permita "instalar apps desconhecidos".
-3. Entre com o mesmo e-mail e senha configurados no robô do PC (barra lateral → 📱 Celular).
+3. Entre com o mesmo e-mail e senha configurados no robô do PC (aba Conta → 📱 Celular — app Synapse).
 
 ## Atualizações automáticas
 A cada mudança enviada para este repositório, o GitHub Actions gera o APK assinado e publica uma **Release** nova.
