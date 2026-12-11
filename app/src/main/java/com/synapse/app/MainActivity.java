@@ -53,6 +53,8 @@ public class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::carregar;
     private LinearLayout content;
+    private LinearLayout abasView;
+    private String abasDesenhadas = "";
     private TextView status;
     private JSONObject estado;
     private String erro;
@@ -168,7 +170,8 @@ public class MainActivity extends Activity {
         top.addView(status);
 
         LinearLayout abas = hbox();
-        abas.setTag("abas");
+        abasView = abas;
+        abasDesenhadas = "";
         top.addView(abas);
         root.addView(top);
 
@@ -178,13 +181,32 @@ public class MainActivity extends Activity {
         sv.addView(content);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
-        desenharAbas(abas);
         render();
     }
 
+    /** Estratégias que o robô está enviando (a Estratégia 1 pode estar desligada no PC). */
+    private int[] disponiveis() {
+        JSONObject est = estado == null ? null : estado.optJSONObject("estrategias");
+        if (est == null) return new int[]{1, 2};
+        boolean t1 = est.has("1"), t2 = est.has("2");
+        if (t1 && t2) return new int[]{1, 2};
+        if (t2) return new int[]{2};
+        if (t1) return new int[]{1};
+        return new int[]{1, 2};
+    }
+
     private void desenharAbas(LinearLayout abas) {
+        int[] lista = disponiveis();
+        boolean temAba = false;
+        for (int n : lista) if (n == aba) temAba = true;
+        if (!temAba) aba = lista[0];
+        String chave = java.util.Arrays.toString(lista) + aba;
+        if (chave.equals(abasDesenhadas)) return;
+        abasDesenhadas = chave;
         abas.removeAllViews();
-        for (int n = 1; n <= 2; n++) {
+        abas.setVisibility(lista.length > 1 ? View.VISIBLE : View.GONE);
+        if (lista.length == 1) return;
+        for (int n : lista) {
             final int num = n;
             TextView b = text("Estratégia " + n, 15, n == aba ? Color.WHITE : MUTED, true);
             b.setGravity(Gravity.CENTER);
@@ -193,7 +215,6 @@ public class MainActivity extends Activity {
             b.setOnClickListener(v -> {
                 aba = num;
                 getSharedPreferences("tela", MODE_PRIVATE).edit().putInt("aba", aba).apply();
-                desenharAbas(abas);
                 render();
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
@@ -238,6 +259,7 @@ public class MainActivity extends Activity {
 
     private void render() {
         if (content == null) return;
+        if (abasView != null) desenharAbas(abasView);
         content.removeAllViews();
         atualizarStatus();
         if (pendingUpdate != null) {
