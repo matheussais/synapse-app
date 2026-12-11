@@ -1,6 +1,6 @@
 # Synapse (Android)
 
-App para acompanhar pelo celular o robô Synapse que roda no PC: as duas estratégias, saldo e patrimônio, operações
+App para acompanhar pelo celular o robô Synapse que roda no PC: saldo e patrimônio, operações
 ativas (resultado e custo ao vivo), histórico e avisos. Avisa por notificação quando o robô abre ou fecha uma operação.
 
 ## Como funciona

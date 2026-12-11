@@ -79,7 +79,7 @@ public final class Alerts {
         // guarda só o que ainda aparece no resumo (a lista não cresce para sempre)
         p.edit().putStringSet("vistos", agora).apply();
         if (primeira) return;
-        for (String[] a : novos) notify(c, "Estratégia " + a[0], (a[1].isEmpty() ? "" : a[1] + " ") + a[2], a[3].hashCode());
+        for (String[] a : novos) notify(c, "Synapse", (a[1].isEmpty() ? "" : a[1] + " ") + a[2], a[3].hashCode());
     }
 
     private static void notify(Context c, String titulo, String texto, int id) {
