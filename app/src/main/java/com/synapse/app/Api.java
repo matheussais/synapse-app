@@ -124,6 +124,77 @@ public final class Api {
         }
     }
 
+    /**
+     * Manda um pedido ao robô (pausar, ligar, encerrar, encerrar_mercado). Devolve o nome do documento criado, para
+     * acompanhar o resultado com {@link #statusComando}. extras: pares chave/valor (ex.: "op_id", "123").
+     */
+    public static String comando(Context c, String acao, String... extras) throws ApiException {
+        String uid = prefs(c).getString("uid", "");
+        try {
+            JSONObject fields = new JSONObject();
+            fields.put("acao", new JSONObject().put("stringValue", acao));
+            fields.put("status", new JSONObject().put("stringValue", "pendente"));
+            fields.put("criado_ts", new JSONObject().put("integerValue", String.valueOf(System.currentTimeMillis() / 1000)));
+            for (int i = 0; i + 1 < extras.length; i += 2) {
+                fields.put(extras[i], new JSONObject().put("stringValue", extras[i + 1]));
+            }
+            String url = "https://firestore.googleapis.com/v1/projects/" + PROJECT
+                    + "/databases/(default)/documents/usuarios/" + uid + "/comandos";
+            JSONObject r = request("POST", url, new JSONObject().put("fields", fields).toString(), token(c));
+            return r.optString("name");
+        } catch (ApiException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ApiException("Não deu para enviar o pedido.", 0);
+        }
+    }
+
+    /** {status, mensagem} de um pedido; status "pendente", "feito" ou "erro". */
+    public static String[] statusComando(Context c, String nome) throws ApiException {
+        try {
+            JSONObject r = request("GET", "https://firestore.googleapis.com/v1/" + nome, null, token(c));
+            JSONObject f = r.optJSONObject("fields");
+            if (f == null) return new String[]{"pendente", ""};
+            String st = f.optJSONObject("status") != null ? f.getJSONObject("status").optString("stringValue", "pendente") : "pendente";
+            String msg = f.optJSONObject("mensagem") != null ? f.getJSONObject("mensagem").optString("stringValue", "") : "";
+            return new String[]{st, msg};
+        } catch (ApiException e) {
+            if (e.code == 404) return new String[]{"feito", ""};
+            throw e;
+        } catch (Exception e) {
+            throw new ApiException("Sem conexão com a internet.", 0);
+        }
+    }
+
+    private static JSONObject request(String metodo, String url, String body, String token) throws ApiException {
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(url).openConnection();
+            con.setConnectTimeout(15000);
+            con.setReadTimeout(20000);
+            con.setRequestMethod(metodo);
+            con.setRequestProperty("Authorization", "Bearer " + token);
+            if (body != null) {
+                con.setDoOutput(true);
+                con.setRequestProperty("Content-Type", "application/json");
+                try (OutputStream o = con.getOutputStream()) {
+                    o.write(body.getBytes("UTF-8"));
+                }
+            }
+            int code = con.getResponseCode();
+            String txt = readAll(code < 400 ? con.getInputStream() : con.getErrorStream());
+            if (code == 403) throw new ApiException("Sem permissão (confira as regras do Firestore).", code);
+            if (code >= 400) throw new ApiException("A nuvem respondeu com erro " + code + ".", code);
+            return new JSONObject(txt.isEmpty() ? "{}" : txt);
+        } catch (ApiException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ApiException("Sem conexão com a internet.", 0);
+        } finally {
+            if (con != null) con.disconnect();
+        }
+    }
+
     private static JSONObject post(String url, String body, String type) throws ApiException {
         HttpURLConnection con = null;
         try {
